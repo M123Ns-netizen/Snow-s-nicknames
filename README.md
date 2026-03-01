@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="ar" dir="rtl">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -88,12 +89,15 @@
     <div class="search">
       <input type="text" id="searchInput" placeholder="ابحث عن لقب" oninput="renderList()">
     </div>
-    <div id="addSection">
+    <!-- يظهر فقط للمشرف -->
+    <div id="addSection" style="display: none;">
       <input type="text" id="newNickname" placeholder="أدخل لقب جديد">
       <button class="btn-add" onclick="addNickname()">إضافة</button>
     </div>
     <div id="nicknameList"></div>
-  </div>  <script>
+  </div>
+
+  <script>
     const listEl = document.getElementById('nicknameList');
     const addSection = document.getElementById('addSection');
     const adminMessage = document.getElementById('adminMessage');
@@ -119,6 +123,84 @@
       'ناغي 🎯','نيجي','نيزكو 🌸',
       'هانكوك','هوشينو','هيستوريا',
       'ويليام','يامادا 🎭','يامي','ياشيرو','يواشيرو','يور'
+    ];
+
+    const emojis = ['✨','🔥','🌟','💫','🌈','🎯','🪐','🍀','🌸','🎵','⚡','🦋','🥂','🍒','🌙','🌞','🦅','🎀','🧧','⚔️','👑','☁️','🎭','❄️'];
+    function randomEmoji() { return emojis[Math.floor(Math.random() * emojis.length)]; }
+
+    function normalize(s) { return s.trim().toLowerCase(); }
+
+    function activateModerator() {
+      moderatorActive = true;
+      addSection.style.display = 'block';
+      adminMessage.style.display = 'block';
+      renderList();
+    }
+
+    // تفعيل وضع المشرف عند النقر 5 مرات على العنوان
+    titleEl.addEventListener('click', () => {
+      clickCount++;
+      if (clickCount >= 5 && !moderatorActive) {
+        activateModerator();
+        clickCount = 0;
+      }
+      setTimeout(() => clickCount = 0, 2000);
+    });
+
+    // إضافة لقب - للمشرف فقط
+    function addNickname() {
+      if (!moderatorActive) return alert('هذه الخاصية متاحة فقط للمشرف');
+      const input = document.getElementById('newNickname');
+      const name = input.value.trim();
+      if (!name) return alert('الرجاء إدخال لقب');
+      if (nicknames.includes(name)) { alert('اللقب موجود مسبقًا'); return; }
+      nicknames.push(name);
+      input.value = '';
+      renderList();
+    }
+
+    // حذف لقب - للمشرف فقط
+    function deleteNickname(name) {
+      if (!moderatorActive) return alert('هذه الخاصية متاحة فقط للمشرف');
+      if (!confirm('هل تريد حذف هذا اللقب؟')) return;
+      nicknames = nicknames.filter(n => n !== name);
+      renderList();
+    }
+
+    function renderList() {
+      const search = normalize(document.getElementById('searchInput').value);
+      const grouped = {};
+      nicknames.forEach(n => {
+        if (search && !normalize(n).includes(search)) return;
+        const letter = n[0];
+        if (!grouped[letter]) grouped[letter] = [];
+        grouped[letter].push(n);
+      });
+      const sortedLetters = Object.keys(grouped).sort();
+      listEl.innerHTML = '';
+      sortedLetters.forEach(l => {
+        const section = document.createElement('div');
+        section.className = 'section-letter';
+        section.innerHTML = `<div class='letter-title'>${l}</div>`;
+        grouped[l].sort((a,b)=> a.localeCompare(b)).forEach(n => {
+          const div = document.createElement('div');
+          div.className = 'nickname';
+          div.innerHTML = `<span>${n} ${randomEmoji()}</span> <span class='status'>مأخوذ</span> ${moderatorActive ? `<button class='btn-delete' onclick='deleteNickname("${n}")'>حذف</button>` : ''}`;
+          section.appendChild(div);
+        });
+        listEl.appendChild(section);
+      });
+    }
+
+    // تبديل الوضع الليلي/الفاتح
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+    });
+
+    renderList();
+  </script>
+</body>
+</html>      'ويليام','يامادا 🎭','يامي','ياشيرو','يواشيرو','يور'
     ];
 
     const emojis = ['✨','🔥','🌟','💫','🌈','🎯','🪐','🍀','🌸','🎵','⚡','🦋','🥂','🍒','🌙','🌞','🦅','🎀','🧧','⚔️','👑','☁️','🎭','❄️'];
